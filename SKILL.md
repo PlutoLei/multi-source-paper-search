@@ -41,7 +41,7 @@ free — the script handles it — so variants are cheap insurance for recall.
 
 ### 2. Fan out + align (run the script)
 ```bash
-python scripts/fanout.py --depth 20 "variant 1" "variant 2" "variant 3"
+python3 ~/.claude/skills/multi-source-paper-search/scripts/fanout.py --depth 20 "variant 1" "variant 2" "variant 3"
 ```
 If the user has a project `.env` with keys (e.g. `OPENROUTER_API_KEY`), load it
 first: `set -a && source .env && set +a`. The script auto-probes every source
@@ -68,10 +68,11 @@ sources" so consensus counts are read in the right context. Be honest when
 recall is thin or sources were skipped — don't pad.
 
 ### 5. Offer to save
-Print the report in the conversation first.
-🔴 **CHECKPOINT — do NOT write any file unprompted.** Ask whether to save and
-where. Save by default is wrong here: the user usually just copies the markdown.
-Only after they say yes, write to the path they give.
+Print the report in the conversation first, then ask whether to save and where
+(why: the user usually just copies the markdown — unprompted files clutter the
+workspace). Only write after they say yes. Defaults that live here too: fetch
+full text only for top-3 papers with conflicting claims; report as markdown
+tables, no charts.
 
 ## Failure modes & fallbacks
 Don't assume the happy path. Each row is `trigger → first fix → if still stuck`:
@@ -94,10 +95,8 @@ arxiv-search setup) · Perplexity (`OPENROUTER_API_KEY`).
 ## Anti-patterns — do NOT do these
 The whole value is honest cross-source reconciliation. These break it:
 
-- ❌ **肉眼去重 / 手动合并论文** — 用 `fanout.py` 的确定性去重（DOI/arXiv-id/标题并查集）；人工去重不可靠且烧 token。
 - ❌ **只跑一个源冒充多源** — 单源出的报告没有 consensus 意义，必须标注降级，不能包装成"多源已验证"。
 - ❌ **把 Perplexity 叙事当已证结论** — 它是 web 合成的线索，需被其他源印证才进"共识"；只它提的进"分歧/独有"。
-- ❌ **默认拉全文 / 默认存文件 / 默认出图** — 全文仅 top-3 冲突时拉；存盘要问；报告用 markdown 表不出图。
 - ❌ **把 3 源跑出的 consensus 当 4 源口径** — consensus 是相对已跑源数的，2/2 弱于 2/4，概况里讲清。
 - ❌ **粉饰稀疏召回** — 召回薄、源跳过多、共识弱时如实写，不堆砌、不补论文凑数。
 
