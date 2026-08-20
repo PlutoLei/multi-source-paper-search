@@ -94,3 +94,7 @@ Adding a fifth source is a contained change — see `references/sources.md` (Cro
 ## License
 
 [MIT](LICENSE) © 2026 PlutoLei
+
+---
+
+*by [Lei Yuxuan](https://plutolei.github.io) ([@PlutoLei](https://github.com/PlutoLei))*
